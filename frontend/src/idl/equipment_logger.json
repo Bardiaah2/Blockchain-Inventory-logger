@@ -1,0 +1,64 @@
+{
+  "//": "REPLACE THIS FILE with the IDL your partner generates from `anchor build`.",
+  "//1": "It will be at /target/idl/equipment_logger.json in their program directory.",
+  "//2": "The structure below is a minimal placeholder so imports don't crash.",
+  "version": "0.1.0",
+  "name": "equipment_logger",
+  "instructions": [
+    {
+      "name": "registerMachine",
+      "accounts": [],
+      "args": [
+        { "name": "name", "type": "string" }
+      ]
+    },
+    {
+      "name": "certifyUser",
+      "accounts": [],
+      "args": [
+        { "name": "user", "type": "publicKey" },
+        { "name": "machineId", "type": "u64" }
+      ]
+    },
+    {
+      "name": "checkIn",
+      "accounts": [],
+      "args": [
+        { "name": "machineId", "type": "u64" }
+      ]
+    },
+    {
+      "name": "checkOut",
+      "accounts": [],
+      "args": [
+        { "name": "machineId", "type": "u64" }
+      ]
+    }
+  ],
+  "accounts": [
+    {
+      "name": "Machine",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          { "name": "id", "type": "u64" },
+          { "name": "name", "type": "string" },
+          { "name": "totalHours", "type": "u64" },
+          { "name": "currentUser", "type": { "option": "publicKey" } }
+        ]
+      }
+    },
+    {
+      "name": "Session",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          { "name": "user", "type": "publicKey" },
+          { "name": "machineId", "type": "u64" },
+          { "name": "startTime", "type": "i64" },
+          { "name": "endTime", "type": { "option": "i64" } }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,159 @@
+/* src/index.css */
+/*
+ * Minimal styling to get the app looking presentable.
+ * Replace or extend on Day 8 with whatever design direction you want.
+ */
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  background: #0f1419;
+  color: #e6e6e6;
+  line-height: 1.5;
+}
+
+.app {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 2rem;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 2rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid #2a3038;
+}
+
+.header h1 {
+  margin: 0;
+  font-size: 1.5rem;
+}
+
+.main {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 4rem 2rem;
+  background: #1a1f26;
+  border-radius: 8px;
+}
+
+.empty-state .hint {
+  font-size: 0.875rem;
+  color: #8a8f98;
+  margin-top: 0.5rem;
+}
+
+section {
+  background: #1a1f26;
+  padding: 1.5rem;
+  border-radius: 8px;
+}
+
+section h2 {
+  margin-top: 0;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1rem;
+}
+
+.machine-card {
+  background: #232932;
+  padding: 1.25rem;
+  border-radius: 6px;
+}
+
+.machine-card h3 {
+  margin: 0 0 0.5rem 0;
+}
+
+.machine-card .meta {
+  font-size: 0.875rem;
+  color: #8a8f98;
+  margin: 0.25rem 0;
+}
+
+.machine-card .status {
+  margin: 0.75rem 0;
+}
+
+button {
+  background: #4a9eff;
+  color: white;
+  border: none;
+  padding: 0.6rem 1.2rem;
+  border-radius: 4px;
+  font-size: 0.95rem;
+  cursor: pointer;
+  font-weight: 500;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+button:hover:not(:disabled) {
+  background: #3a8eff;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th, td {
+  text-align: left;
+  padding: 0.75rem;
+  border-bottom: 1px solid #2a3038;
+}
+
+th {
+  font-size: 0.875rem;
+  color: #8a8f98;
+  font-weight: 500;
+}
+
+.admin-panel form {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin-bottom: 1rem;
+  align-items: center;
+}
+
+.admin-panel h3 {
+  width: 100%;
+  margin: 0.5rem 0 0.25rem 0;
+  font-size: 1rem;
+}
+
+input {
+  background: #0f1419;
+  border: 1px solid #2a3038;
+  color: #e6e6e6;
+  padding: 0.5rem 0.75rem;
+  border-radius: 4px;
+  font-size: 0.95rem;
+  flex: 1;
+  min-width: 180px;
+}
+
+input:focus {
+  outline: none;
+  border-color: #4a9eff;
+}
