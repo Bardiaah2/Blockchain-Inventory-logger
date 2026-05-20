@@ -2,23 +2,16 @@
 //
 // Only rendered when the connected wallet matches ADMIN_PUBKEY.
 // Two forms: register a new machine, certify a user on a machine.
+// Uses the backend REST API instead of blockchain.
 
 import { useState } from 'react';
 import { useWallet } from '@solana/wallet-adapter-react';
-import { PublicKey, SystemProgram } from '@solana/web3.js';
-import { BN } from '@coral-xyz/anchor';
 import toast from 'react-hot-toast';
 
-import { useProgram } from '../hooks/useProgram';
-import {
-  getMachinePda,
-  getCertificationPda,
-  getConfigPda,
-} from '../utils/pdas';
+import { api } from '../utils/api';
 import { USE_MOCK_DATA } from '../constants';
 
 export default function AdminPanel() {
-  const program = useProgram();
   const { publicKey } = useWallet();
 
   const [machineName, setMachineName] = useState('');
@@ -35,41 +28,22 @@ export default function AdminPanel() {
       setMachineName('');
       return;
     }
-    if (!program || !publicKey) return;
+
+    if (!publicKey) {
+      toast.error('Wallet not connected');
+      return;
+    }
 
     setPending(true);
     const toastId = toast.loading('Registering machine…');
 
     try {
-      // The machine ID typically comes from an on-chain counter in your
-      // Config account. Your partner's instruction will likely auto-increment
-      // it and return it. Check the IDL — `register_machine` may not take an
-      // ID arg, just a name.
-      const configPda = getConfigPda();
-
-      // We need to know the next machine ID *before* the tx to compute the PDA.
-      // One pattern: fetch the config first, read `machineCount`, use it as the new ID.
-      const config = await program.account.config.fetch(configPda);
-      const newMachineId = config.machineCount.toNumber();
-      const machinePda = getMachinePda(newMachineId);
-
-      const sig = await program.methods
-        .registerMachine(machineName)
-        .accounts({
-          config: configPda,
-          machine: machinePda,
-          admin: publicKey,
-          systemProgram: SystemProgram.programId,
-        })
-        .rpc();
-
-      await program.provider.connection.confirmTransaction(sig, 'confirmed');
+      await api.createMachine(machineName, publicKey.toBase58());
       toast.success('Machine registered!', { id: toastId });
       setMachineName('');
     } catch (err) {
       console.error(err);
-      const msg = err?.error?.errorMessage || err?.message || 'Registration failed';
-      toast.error(msg, { id: toastId });
+      toast.error(err.message || 'Registration failed', { id: toastId });
     } finally {
       setPending(false);
     }
@@ -78,18 +52,14 @@ export default function AdminPanel() {
   async function handleCertifyUser(e) {
     e.preventDefault();
 
-    // Validate the user pubkey before doing anything else.
-    let userPubkey;
-    try {
-      userPubkey = new PublicKey(certUserInput);
-    } catch {
-      toast.error('Invalid Solana address');
+    if (!certUserInput.trim()) {
+      toast.error('Please enter a user address');
       return;
     }
 
-    const machineId = parseInt(certMachineId, 10);
-    if (isNaN(machineId)) {
-      toast.error('Invalid machine ID');
+    const machineId = certMachineId.trim();
+    if (!machineId) {
+      toast.error('Please enter a machine ID');
       return;
     }
 
@@ -99,33 +69,23 @@ export default function AdminPanel() {
       setCertMachineId('');
       return;
     }
-    if (!program || !publicKey) return;
+
+    if (!publicKey) {
+      toast.error('Wallet not connected');
+      return;
+    }
 
     setPending(true);
     const toastId = toast.loading('Certifying user…');
 
     try {
-      const certPda = getCertificationPda(userPubkey, machineId);
-      const machinePda = getMachinePda(machineId);
-
-      const sig = await program.methods
-        .certifyUser(userPubkey, new BN(machineId))
-        .accounts({
-          certification: certPda,
-          machine: machinePda,
-          admin: publicKey,
-          systemProgram: SystemProgram.programId,
-        })
-        .rpc();
-
-      await program.provider.connection.confirmTransaction(sig, 'confirmed');
+      await api.certifyUser(certUserInput, machineId, publicKey.toBase58());
       toast.success('User certified!', { id: toastId });
       setCertUserInput('');
       setCertMachineId('');
     } catch (err) {
       console.error(err);
-      const msg = err?.error?.errorMessage || err?.message || 'Certification failed';
-      toast.error(msg, { id: toastId });
+      toast.error(err.message || 'Certification failed', { id: toastId });
     } finally {
       setPending(false);
     }
@@ -159,7 +119,7 @@ export default function AdminPanel() {
           disabled={pending}
         />
         <input
-          type="number"
+          type="text"
           placeholder="Machine ID"
           value={certMachineId}
           onChange={(e) => setCertMachineId(e.target.value)}

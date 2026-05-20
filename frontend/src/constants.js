@@ -18,7 +18,5 @@ export const PROGRAM_ID = new PublicKey(
 export const ADMIN_PUBKEY =
   import.meta.env.VITE_ADMIN_PUBKEY || '11111111111111111111111111111111';
 
-// During the first few days, set this to `true` to use mock data and develop
-// the UI without needing the program deployed yet. Flip to `false` once your
-// partner has deployed and you've wired up real instructions.
-export const USE_MOCK_DATA = true;
+// Set to false to use the real REST API backend. Set to true for UI development without backend.
+export const USE_MOCK_DATA = false;

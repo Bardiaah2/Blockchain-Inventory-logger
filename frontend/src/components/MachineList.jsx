@@ -1,18 +1,20 @@
 // src/components/MachineList.jsx
 //
-// Fetches all Machine accounts and renders a card for each one.
-// During mock-data mode (Days 1-3), uses fake data instead.
+// Fetches all machines from the backend REST API.
+// Falls back to mock data during development if needed.
 
 import { useEffect, useState } from 'react';
-import { useProgram } from '../hooks/useProgram';
+import { useWallet } from '@solana/wallet-adapter-react';
 import { USE_MOCK_DATA } from '../constants';
 import { MOCK_MACHINES } from '../mockData';
+import { api } from '../utils/api';
 import MachineCard from './MachineCard';
 
 export default function MachineList() {
-  const program = useProgram();
+  const { publicKey } = useWallet();
   const [machines, setMachines] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
 
   async function fetchMachines() {
     if (USE_MOCK_DATA) {
@@ -21,30 +23,17 @@ export default function MachineList() {
       return;
     }
 
-    if (!program) return;
-
     try {
       setLoading(true);
+      setError(null);
 
-      // TODO: Day 4
-      // Fetch all machine accounts. Anchor's .all() returns:
-      //   [{ publicKey: PublicKey, account: { id, name, totalHours, currentUser } }, ...]
-      const accounts = await program.account.machine.all();
-
-      // Map to a flat shape the components expect.
-      const machineData = accounts.map((a) => ({
-        id: a.account.id.toNumber(),
-        name: a.account.name,
-        totalHours: a.account.totalHours.toNumber(),
-        currentUser: a.account.currentUser
-          ? a.account.currentUser.toBase58()
-          : null,
-        publicKey: a.publicKey,
-      }));
-
+      const response = await api.getMachines();
+      const machineData = response.data || [];
+      
       setMachines(machineData);
     } catch (err) {
       console.error('Failed to fetch machines:', err);
+      setError(err.message);
     } finally {
       setLoading(false);
     }
@@ -52,19 +41,10 @@ export default function MachineList() {
 
   useEffect(() => {
     fetchMachines();
-  }, [program]);
-
-  // TODO: Day 6 - subscribe to account changes for live updates.
-  // useEffect(() => {
-  //   if (!program) return;
-  //   const subId = program.provider.connection.onProgramAccountChange(
-  //     program.programId,
-  //     () => fetchMachines()
-  //   );
-  //   return () => program.provider.connection.removeProgramAccountChangeListener(subId);
-  // }, [program]);
+  }, []);
 
   if (loading) return <section><h2>Machines</h2><p>Loading…</p></section>;
+  if (error) return <section><h2>Machines</h2><p className="error">Error: {error}</p></section>;
 
   return (
     <section className="machine-list">
